@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Mediagit: Repository Media Gallery",
+  "version": "1.0.0",
+  "description": "Browse media files visible in the current GitHub or GitLab repository folder.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open repository media gallery",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "repo-media-gallery@local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: https://github.com https://raw.githubusercontent.com https://gitlab.com; media-src 'self' data: https://github.com https://raw.githubusercontent.com https://gitlab.com"
+  }
+}
