@@ -1,0 +1,78 @@
+body {
+  width: 340px;
+  margin: 0;
+  background: var(--paper);
+}
+
+.popup {
+  padding: 22px 24px 20px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.brand-logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.popup h1 {
+  margin: 28px 0 11px;
+  font-size: 29px;
+  letter-spacing: -1.2px;
+  line-height: 1.05;
+}
+
+.intro,
+.status {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.intro {
+  margin: 0 0 20px;
+}
+
+.primary {
+  width: 100%;
+}
+
+.status {
+  min-height: 39px;
+  margin: 12px 0 2px;
+}
+
+.text-button {
+  margin-left: -8px;
+}
+
+.popup + .project-footer {
+  width: auto;
+  margin: 0 24px 18px;
+  padding-top: 11px;
+}
+
+.popup + .project-footer .project-branding {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 10px;
+}
+
+.popup + .project-footer .project-links {
+  gap: 13px;
+}
+
+.popup + .project-footer .project-links a {
+  font-size: 11px;
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mediagit | Repository media gallery</title>
+  </head>
+  <body>
+    <main class="popup">
+      <div class="wordmark">
+        <img class="brand-logo" src="./logo.png" alt="" aria-hidden="true" />
+        <span>Mediagit</span>
+      </div>
+      <h1>Your repository,<br />in pictures.</h1>
+      <p class="intro">Open the media already visible in a GitHub or GitLab folder.</p>
+      <button id="open-gallery" class="primary" type="button">Open gallery</button>
+      <p id="status" class="status" role="status" aria-live="polite">Scanning the current tab when you open the gallery.</p>
+      <button id="return-to-page" class="text-button" type="button">Return to current page</button>
+      <button id="settings-link" class="text-button" type="button">Gallery settings</button>
+    </main>
+    <footer id="project-footer" class="project-footer"></footer>
+    <script type="module" src="./popup/index.ts"></script>
+  </body>
+</html>
