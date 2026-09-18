@@ -1,0 +1,154 @@
+body {
+  min-height: 100vh;
+}
+
+.settings-topbar {
+  display: flex;
+  height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.brand-logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.quiet-link {
+  color: var(--cobalt);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-main {
+  width: min(calc(100% - 40px), 650px);
+  margin: 0 auto;
+  padding: 52px 0 34px;
+}
+
+.settings-main h1 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.settings-intro {
+  margin: 8px 0 31px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#settings-form {
+  border-top: 1px solid var(--line);
+}
+
+#settings-form fieldset,
+.setting-row {
+  margin: 0;
+  padding: 22px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+#settings-form legend {
+  padding: 21px 0 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.theme-option,
+.check-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.theme-option input,
+.check-option input,
+.remember-row input {
+  accent-color: var(--cobalt);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.setting-row span {
+  display: grid;
+  gap: 5px;
+}
+
+.setting-row strong {
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.setting-row small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.setting-row input[type="range"] {
+  width: 140px;
+  accent-color: var(--cobalt);
+}
+
+.setting-row select {
+  max-width: 150px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.setting-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+}
+
+.media-settings {
+  padding-bottom: 22px !important;
+}
+
+.save-status {
+  min-height: 20px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings-footer {
+  width: min(calc(100% - 40px), 650px);
+}
+
+@media (max-width: 520px) {
+  .settings-topbar {
+    padding: 0 16px;
+  }
+
+  .theme-option,
+  .check-option {
+    margin: 0 14px 10px 0;
+  }
+}

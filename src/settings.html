@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mediagit | Gallery settings</title>
+  </head>
+  <body>
+    <header class="settings-topbar">
+      <div class="wordmark">
+        <img class="brand-logo" src="./logo.png" alt="" aria-hidden="true" />
+        <span>Mediagit</span>
+      </div>
+      <button id="back-to-gallery" class="text-button" type="button">Back to gallery</button>
+    </header>
+    <main class="settings-main">
+      <h1>Gallery settings</h1>
+      <p class="settings-intro">Choose how repository media appears on this device.</p>
+      <form id="settings-form">
+        <fieldset>
+          <legend>Appearance</legend>
+          <label class="theme-option"><input type="radio" name="theme" value="system" /> <span>Use system theme</span></label>
+          <label class="theme-option"><input type="radio" name="theme" value="light" /> <span>Light</span></label>
+          <label class="theme-option"><input type="radio" name="theme" value="dark" /> <span>Dark</span></label>
+        </fieldset>
+        <label class="setting-row" for="density">
+          <span><strong>Grid density</strong><small>Number of thumbnails across the gallery.</small></span>
+          <input id="density" name="density" type="range" min="2" max="7" step="1" />
+        </label>
+        <fieldset class="media-settings">
+          <legend>Include in gallery</legend>
+          <label class="check-option"><input type="checkbox" name="includeGifs" /> <span>GIF images</span></label>
+          <label class="check-option"><input type="checkbox" name="includeVideos" /> <span>Video files</span></label>
+        </fieldset>
+        <label class="setting-row" for="slideshow-interval">
+          <span><strong>Slideshow interval</strong><small>How long each slide stays on screen.</small></span>
+          <select id="slideshow-interval" name="slideshowInterval">
+            <option value="3">3 seconds</option>
+            <option value="5">5 seconds</option>
+            <option value="8">8 seconds</option>
+            <option value="10">10 seconds</option>
+          </select>
+        </label>
+        <label class="setting-row remember-row" for="loop-slideshow">
+          <span><strong>Loop slideshow</strong><small>Continue from the first item after the last.</small></span>
+          <input id="loop-slideshow" name="loopSlideshow" type="checkbox" />
+        </label>
+        <label class="setting-row remember-row" for="remember">
+          <span><strong>Remember preferences</strong><small>Keep these settings in this browser.</small></span>
+          <input id="remember" name="remember" type="checkbox" />
+        </label>
+      </form>
+      <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+    </main>
+    <footer id="project-footer" class="project-footer settings-footer"></footer>
+    <script type="module" src="./settings/index.ts"></script>
+  </body>
+</html>
