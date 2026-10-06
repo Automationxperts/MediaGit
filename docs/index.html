@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Mediagit turns the image and video files visible in GitHub and GitLab folders into a private, customizable gallery."
+    />
+    <meta name="theme-color" content="#f1f4f4" />
+    <title>Mediagit — your repository, in pictures</title>
+    <link rel="icon" type="image/png" href="./assets/logo.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="wordmark" href="#top" aria-label="Mediagit home">
+        <img src="./assets/logo.png" alt="" width="42" height="42" />
+        <span>Mediagit</span>
+      </a>
+      <div class="header-tools">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#how-it-works">How it works</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#install">Install</a>
+          <a href="https://github.com/Automationxperts/MediaGit" target="_blank" rel="noopener noreferrer">Source</a>
+        </nav>
+        <label class="theme-control" for="theme-select">
+          <span>Theme</span>
+          <select id="theme-select" aria-label="Color theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <span id="theme-status" class="visually-hidden" role="status" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> A gallery for GitHub and GitLab</p>
+          <h1 id="hero-title">Your repository<br />has a <em>visual</em> side.</h1>
+          <p class="hero-description">
+            Browse the images and videos already visible in a repository folder.
+            No tokens, no extra sign-in, no trip away from your browser.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#install">Set up Mediagit</a>
+            <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="hero-note">A small, local-first browser extension by <a href="https://github.com/automationxpert" target="_blank" rel="noopener noreferrer">AutomationXpert</a>.</p>
+        </div>
+
+        <div class="gallery-scene" role="img" aria-label="Illustration of repository images arranged in a Mediagit gallery">
+          <div class="scene-toolbar">
+            <span class="scene-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="scene-repo"><b>field-notes</b><span>/</span> media</span>
+            <span class="scene-branch">main</span>
+          </div>
+          <div class="scene-content">
+            <div class="scene-heading">
+              <span>acme / field-notes</span>
+              <span class="folder-note"><i aria-hidden="true"></i> Current folder</span>
+            </div>
+            <div class="scene-grid" aria-hidden="true">
+              <figure class="sample sample-lake">
+                <div class="sample-art">
+                  <svg viewBox="0 0 240 150" focusable="false">
+                    <rect width="240" height="150" fill="#b9e8e3" />
+                    <circle cx="185" cy="38" r="20" fill="#f3d16a" />
+                    <path d="M0 104 61 39l38 42 39-55 102 89v35H0Z" fill="#4a8f94" />
+                    <path d="m0 117 62-42 47 30 47-31 84 54v22H0Z" fill="#294a60" />
+                    <path d="m0 130 62-15 47 12 49-18 82 22v19H0Z" fill="#79c5c1" />
+                  </svg>
+                </div>
+                <figcaption>morning-lake.jpg</figcaption>
+              </figure>
+              <figure class="sample sample-coast">
+                <div class="sample-art">
+                  <svg viewBox="0 0 240 150" focusable="false">
+                    <rect width="240" height="150" fill="#f4a17d" />
+                    <circle cx="177" cy="48" r="25" fill="#f2d879" />
+                    <path d="M0 92q50-22 92 5t148-4v57H0Z" fill="#1e8690" />
+                    <path d="M0 116q62-26 119 2t121-1v33H0Z" fill="#176273" />
+                    <path d="M0 137q48-12 94 0t146 0v13H0Z" fill="#efcf83" />
+                  </svg>
+                </div>
+                <figcaption>coast-study.webp</figcaption>
+              </figure>
+              <figure class="sample sample-film">
+                <div class="sample-art">
+                  <span class="play-icon" aria-hidden="true">▶</span>
+                  <span class="film-label">00:18</span>
+                </div>
+                <figcaption>walkthrough.mp4</figcaption>
+              </figure>
+            </div>
+            <div class="scene-footer"><span>3 media files</span><span>Search · filter · view</span></div>
+          </div>
+          <span class="scene-spark" aria-hidden="true">✳</span>
+        </div>
+      </section>
+
+      <section class="proofline" aria-label="Mediagit principles">
+        <p>Made for the files you can already see.</p>
+        <p>Works with <strong>GitHub.com</strong> and <strong>GitLab.com</strong>.</p>
+        <p>Preferences stay on your device.</p>
+      </section>
+
+      <section class="how-section section-wrap" id="how-it-works" aria-labelledby="how-title">
+        <div class="section-intro">
+          <p class="eyebrow">From file list to filmstrip</p>
+          <h2 id="how-title">A clearer way to look around.</h2>
+          <p>Mediagit reads the repository page you opened, then puts its visible media in one focused view.</p>
+        </div>
+        <div class="feature-list">
+          <article class="feature-row">
+            <span class="feature-mark mark-teal" aria-hidden="true">01</span>
+            <div><h3>Open a repository folder</h3><p>Start on GitHub.com or GitLab.com. Mediagit uses the links in the folder currently on screen.</p></div>
+          </article>
+          <article class="feature-row">
+            <span class="feature-mark mark-coral" aria-hidden="true">02</span>
+            <div><h3>Scan and find the media</h3><p>Search filenames, filter by type, choose a grid size, and page through larger collections.</p></div>
+          </article>
+          <article class="feature-row">
+            <span class="feature-mark mark-yellow" aria-hidden="true">03</span>
+            <div><h3>Preview at your pace</h3><p>Open a lightbox, play supported video, or start a timed slideshow with fullscreen viewing.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="privacy-section" id="privacy" aria-labelledby="privacy-title">
+        <div class="privacy-inner">
+          <div>
+            <p class="eyebrow">Private by design</p>
+            <h2 id="privacy-title">Your repo,<br />without a middleman.</h2>
+          </div>
+          <div class="privacy-copy">
+            <p class="privacy-lead">No API. No tokens. No tracking.</p>
+            <p>Mediagit reads repository links from the page you opened and keeps gallery state and preferences in browser storage. It doesn’t collect analytics or send repository data to a Mediagit server. Your browser requests media directly from GitHub or GitLab to display previews.</p>
+            <p>Private repository previews can depend on browser cookie policies. Mediagit doesn’t copy credentials or bypass access controls.</p>
+          </div>
+          <div class="privacy-stamp" aria-hidden="true">
+            <span>LOCAL</span>
+            <span>BY</span>
+            <span>DEFAULT</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="install-section section-wrap" id="install" aria-labelledby="install-title">
+        <div class="install-heading">
+          <div>
+            <p class="eyebrow">Get started</p>
+            <h2 id="install-title">Build it. Load it.<br />Browse your media.</h2>
+          </div>
+          <p>Mediagit is distributed as source today. Build the package for your browser, then load it locally in developer mode.</p>
+        </div>
+        <div class="install-grid">
+          <article class="install-panel">
+            <div class="browser-label"><span class="browser-symbol chromium" aria-hidden="true">C</span><h3>Chrome, Edge &amp; Brave</h3></div>
+            <p>These browsers use the shared Chromium build.</p>
+            <ol>
+              <li>From the project directory, run:</li>
+            </ol>
+            <pre><code>npm install
+npm run build:chrome</code></pre>
+            <ol start="2">
+              <li>Open your browser’s extensions page, enable developer mode, and choose <strong>Load unpacked</strong>.</li>
+              <li>Select the generated <code>chrome-extension</code> folder.</li>
+            </ol>
+            <p class="minimum-version">Build target: Chromium 116 or newer.</p>
+          </article>
+          <article class="install-panel">
+            <div class="browser-label"><span class="browser-symbol firefox" aria-hidden="true">F</span><h3>Firefox</h3></div>
+            <p>Firefox has its own manifest with the same gallery and provider code.</p>
+            <ol>
+              <li>From the project directory, run:</li>
+            </ol>
+            <pre><code>npm install
+npm run build:firefox</code></pre>
+            <ol start="2">
+              <li>Open <code>about:debugging#/runtime/this-firefox</code>, choose <strong>Load Temporary Add-on</strong>, and select <code>firefox-extension/manifest.json</code>.</li>
+            </ol>
+            <p class="minimum-version">Build target: Firefox 140 desktop or 142 Android.</p>
+          </article>
+        </div>
+        <p class="install-caveat">These are build targets, not a claim of verified store or private-repository support. Review the project README for the full manual test checklist and current limitations.</p>
+      </section>
+
+      <section class="limits-section" aria-labelledby="limits-title">
+        <div class="limits-inner">
+          <div>
+            <p class="eyebrow">Know what to expect</p>
+            <h2 id="limits-title">A window into this folder,<br />not the whole repository.</h2>
+          </div>
+          <ul>
+            <li>Only files linked in the currently rendered folder are included; folders aren’t crawled recursively.</li>
+            <li>Provider UI changes, virtualized lists, and pagination can affect what the scan finds.</li>
+            <li>Inline media from private repositories may not load in every browser session. Open the repository file if a preview fails.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#top"><img src="./assets/logo.png" alt="" width="32" height="32" /> Mediagit</a>
+      <p>Made by AutomationXpert. Small tool, visual repos.</p>
+      <nav aria-label="Project links">
+        <a href="https://github.com/automationxpert" target="_blank" rel="noopener noreferrer">GitHub profile</a>
+        <a href="https://github.com/Automationxperts/MediaGit" target="_blank" rel="noopener noreferrer">Mediagit source</a>
+        <a href="https://gitlab.com/automationxpert" target="_blank" rel="noopener noreferrer">GitLab profile</a>
+        <a href="https://aswinmahesh.is-a.dev" target="_blank" rel="noopener noreferrer">Personal website</a>
+      </nav>
+    </footer>
+    <script type="module" src="./site.js"></script>
+  </body>
+</html>
