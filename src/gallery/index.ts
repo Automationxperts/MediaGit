@@ -10,7 +10,14 @@ import {
   TRANSIENT_SETTINGS_KEY,
   writeSettings
 } from "../shared/settings";
-import type { GallerySettings, MediaEntry, RepositorySnapshot } from "../shared/types";
+import type { GallerySettings, MediaEntry, Provider, RepositorySnapshot } from "../shared/types";
+
+const PROVIDER_LABELS: Record<Provider, string> = {
+  github: "GitHub repository",
+  gitlab: "GitLab project",
+  bitbucket: "Bitbucket repository",
+  gitea: "Gitea repository"
+};
 
 const params = new URLSearchParams(location.search);
 const snapshotId = params.get("id");
@@ -329,12 +336,12 @@ function movePreview(offset: number): void {
 }
 
 function initializeSnapshot(value: RepositorySnapshot): boolean {
-  if (!value || !["github", "gitlab"].includes(value.provider) || !Array.isArray(value.entries)) return false;
+  if (!value || !(value.provider in PROVIDER_LABELS) || !Array.isArray(value.entries)) return false;
   const sourceUrl = validateMediaUrl(value.sourceUrl, value.provider, value.sourceUrl);
   if (!sourceUrl) return false;
   snapshot = { ...value, sourceUrl };
   repoTitle.textContent = snapshot.repository;
-  repoProvider.textContent = snapshot.provider === "github" ? "GitHub repository" : "GitLab project";
+  repoProvider.textContent = PROVIDER_LABELS[snapshot.provider];
   repoLocation.textContent = [snapshot.branch, snapshot.folder].filter(Boolean).join(" / ");
   returnLink.href = sourceUrl;
   returnLink.target = "_blank";

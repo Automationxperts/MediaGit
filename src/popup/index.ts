@@ -13,8 +13,8 @@ openButton.addEventListener("click", async () => {
   status.textContent = "Reading visible repository file links…";
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id || !tab.url || !/^https:\/\/(github\.com|gitlab\.com)\//.test(tab.url)) {
-      status.textContent = "Open a repository page on GitHub.com or GitLab.com, then try again.";
+    if (!tab?.id || !tab.url || !/^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|gitea\.com)\//.test(tab.url)) {
+      status.textContent = "Open a repository page on GitHub, GitLab, Bitbucket, or Gitea, then try again.";
       return;
     }
 
@@ -41,7 +41,7 @@ openButton.addEventListener("click", async () => {
     await chrome.tabs.create({ url: chrome.runtime.getURL(`gallery.html?id=${encodeURIComponent(id)}`) });
     window.close();
   } catch {
-    status.textContent = "Could not scan this page. Check that it is an open GitHub or GitLab repository tab.";
+    status.textContent = "Could not scan this page. Check that it is an open GitHub, GitLab, Bitbucket, or Gitea repository tab.";
   } finally {
     openButton.disabled = false;
   }

@@ -13,7 +13,7 @@ window.__repositoryGalleryScan = () => {
     if (!snapshot) {
       return {
         ok: false,
-        error: "This page is not a supported repository view. Open a GitHub.com or GitLab.com project page first."
+        error: "This page is not a supported repository view. Open a GitHub, GitLab, Bitbucket, or Gitea project page first."
       };
     }
     return { ok: true, snapshot };

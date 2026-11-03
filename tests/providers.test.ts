@@ -1,14 +1,19 @@
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 import { detectProvider, parseRepositoryPage } from "../src/providers";
+import { parseBitbucketPage } from "../src/providers/bitbucket";
+import { parseGiteaPage } from "../src/providers/gitea";
 import { parseGitHubPage } from "../src/providers/github";
 import { parseGitLabPage } from "../src/providers/gitlab";
 
 describe("provider detection", () => {
-  it("supports only secure GitHub.com and GitLab.com pages", () => {
+  it("supports only secure GitHub.com, GitLab.com, Bitbucket.org, and Gitea.com pages", () => {
     expect(detectProvider("https://github.com/owner/repo")).toBe("github");
     expect(detectProvider("https://gitlab.com/group/repo")).toBe("gitlab");
+    expect(detectProvider("https://bitbucket.org/workspace/repo")).toBe("bitbucket");
+    expect(detectProvider("https://gitea.com/owner/repo")).toBe("gitea");
     expect(detectProvider("https://gitlab.example.com/group/repo")).toBeNull();
+    expect(detectProvider("https://gitea.example.com/owner/repo")).toBeNull();
     expect(detectProvider("http://github.com/owner/repo")).toBeNull();
   });
 });
@@ -95,4 +100,86 @@ describe("GitLab repository extraction", () => {
 it("returns a useful unsupported result instead of throwing on other pages", () => {
   const dom = new JSDOM("", { url: "https://example.com/" });
   expect(parseRepositoryPage(dom.window.document, dom.window.location.href)).toBeNull();
+});
+
+describe("Bitbucket repository extraction", () => {
+  it("uses /src/ links and converts them to raw media URLs", () => {
+    const dom = new JSDOM(`
+      <button data-qa="branch-selector">develop</button>
+      <a href="/acme/photos/src/develop/gallery/beach.jpg?at=develop">beach.jpg</a>
+      <a href="/acme/photos/src/develop/gallery/clip.mp4">clip.mp4</a>
+      <a href="/acme/photos/src/develop/notes.md">notes.md</a>
+      <a href="/outside/project/src/develop/secret.png">secret.png</a>
+    `, { url: "https://bitbucket.org/acme/photos/src/develop/gallery?token=secret" });
+    const result = parseBitbucketPage(dom.window.document, dom.window.location.href);
+    expect(result?.provider).toBe("bitbucket");
+    expect(result?.repository).toBe("acme/photos");
+    expect(result?.branch).toBe("develop");
+    expect(result?.folder).toBe("gallery");
+    expect(result?.entries.map((entry) => entry.name)).toEqual(["beach.jpg", "clip.mp4"]);
+    expect(result?.entries[0].mediaUrl).toContain("/raw/develop/gallery/beach.jpg");
+    expect(result?.entries[1].kind).toBe("video");
+    expect(result?.sourceUrl).not.toContain("secret");
+    expect(result?.entries[0].href).not.toContain("secret");
+    expect(result?.entries.some((entry) => entry.name === "secret.png")).toBe(false);
+  });
+
+  it("finds the repository from visible file links on a Bitbucket overview page", () => {
+    const dom = new JSDOM(`
+      <a href="/acme/photos/src/main/cover.png">cover.png</a>
+    `, { url: "https://bitbucket.org/acme/photos" });
+    const result = parseBitbucketPage(dom.window.document, dom.window.location.href);
+    expect(result?.repository).toBe("acme/photos");
+    expect(result?.entries.map((entry) => entry.name)).toEqual(["cover.png"]);
+  });
+
+  it("rejects Bitbucket marketing pages and non-Bitbucket hosts", () => {
+    const marketing = new JSDOM("<main></main>", { url: "https://bitbucket.org/product/features" });
+    const impostor = new JSDOM('<a href="/a/b/src/main/photo.jpg">photo.jpg</a>', {
+      url: "https://bitbucket.example.com/a/b/src/main"
+    });
+    expect(parseBitbucketPage(marketing.window.document, marketing.window.location.href)).toBeNull();
+    expect(parseBitbucketPage(impostor.window.document, impostor.window.location.href)).toBeNull();
+  });
+});
+
+describe("Gitea repository extraction", () => {
+  it("uses /src/branch/ links and converts them to raw media URLs", () => {
+    const dom = new JSDOM(`
+      <div data-testid="branch-selector">main</div>
+      <a href="/acme/photos/src/branch/main/albums/sunset.png">sunset.png</a>
+      <a href="/acme/photos/src/branch/main/albums/tour.webm">tour.webm</a>
+      <a href="/acme/photos/src/branch/main/README.md">README.md</a>
+      <a href="/outside/project/src/branch/main/secret.png">secret.png</a>
+    `, { url: "https://gitea.com/acme/photos/src/branch/main/albums?token=secret" });
+    const result = parseGiteaPage(dom.window.document, dom.window.location.href);
+    expect(result?.provider).toBe("gitea");
+    expect(result?.repository).toBe("acme/photos");
+    expect(result?.branch).toBe("main");
+    expect(result?.folder).toBe("albums");
+    expect(result?.entries.map((entry) => entry.name)).toEqual(["sunset.png", "tour.webm"]);
+    expect(result?.entries[0].mediaUrl).toContain("/raw/branch/main/albums/sunset.png");
+    expect(result?.sourceUrl).not.toContain("secret");
+    expect(result?.entries.some((entry) => entry.name === "secret.png")).toBe(false);
+  });
+
+  it("supports Gitea's legacy /src/<ref>/ routes without a ref qualifier", () => {
+    const dom = new JSDOM(`
+      <a href="/acme/photos/src/release/shots/aerial.jpg">aerial.jpg</a>
+    `, { url: "https://gitea.com/acme/photos/src/release/shots" });
+    const result = parseGiteaPage(dom.window.document, dom.window.location.href);
+    expect(result?.branch).toBe("release");
+    expect(result?.folder).toBe("shots");
+    expect(result?.entries.map((entry) => entry.name)).toEqual(["aerial.jpg"]);
+    expect(result?.entries[0].mediaUrl).toContain("/raw/release/shots/aerial.jpg");
+  });
+
+  it("rejects non-repository Gitea pages and non-Gitea hosts", () => {
+    const explore = new JSDOM("<main></main>", { url: "https://gitea.com/explore/repos" });
+    const impostor = new JSDOM('<a href="/a/b/src/branch/main/photo.jpg">photo.jpg</a>', {
+      url: "https://gitea.example.com/a/b/src/branch/main"
+    });
+    expect(parseGiteaPage(explore.window.document, explore.window.location.href)).toBeNull();
+    expect(parseGiteaPage(impostor.window.document, impostor.window.location.href)).toBeNull();
+  });
 });

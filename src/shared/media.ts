@@ -22,15 +22,19 @@ export function classifyMedia(filename: string): { kind: MediaKind; extension: s
   return { kind: "unsupported", extension };
 }
 
+const PROVIDER_HOSTS: Record<Provider, readonly string[]> = {
+  github: ["github.com", "raw.githubusercontent.com"],
+  gitlab: ["gitlab.com"],
+  bitbucket: ["bitbucket.org"],
+  gitea: ["gitea.com"]
+};
+
 export function validateMediaUrl(value: string, provider: Provider, baseUrl: string): string | null {
   try {
     const url = new URL(value, baseUrl);
     if (url.protocol !== "https:") return null;
     if (url.username || url.password) return null;
-    const allowed = provider === "github"
-      ? new Set(["github.com", "raw.githubusercontent.com"])
-      : new Set(["gitlab.com"]);
-    return allowed.has(url.hostname) ? url.href : null;
+    return PROVIDER_HOSTS[provider]?.includes(url.hostname) ? url.href : null;
   } catch {
     return null;
   }

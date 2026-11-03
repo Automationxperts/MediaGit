@@ -23,6 +23,10 @@ describe("media classification and URL validation", () => {
     expect(validateMediaUrl("javascript:alert(1)", "gitlab", "https://gitlab.com")).toBeNull();
     expect(validateMediaUrl("https://user:pass@gitlab.com/group/app/a.png", "gitlab", "https://gitlab.com")).toBeNull();
     expect(validateMediaUrl("https://github.com/group/app/a.png", "gitlab", "https://gitlab.com")).toBeNull();
+    expect(validateMediaUrl("https://bitbucket.org/acme/app/raw/main/a.png", "bitbucket", "https://bitbucket.org")).toContain("bitbucket.org");
+    expect(validateMediaUrl("https://gitea.com/acme/app/raw/branch/main/a.png", "gitea", "https://gitea.com")).toContain("gitea.com");
+    expect(validateMediaUrl("https://bitbucket.org/acme/app/raw/main/a.png", "gitea", "https://gitea.com")).toBeNull();
+    expect(validateMediaUrl("https://gitea.com/acme/app/raw/branch/main/a.png", "bitbucket", "https://bitbucket.org")).toBeNull();
   });
 
   it("rejects links whose displayed file and URL are not valid media", () => {

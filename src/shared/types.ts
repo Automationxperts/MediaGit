@@ -1,4 +1,4 @@
-export type Provider = "github" | "gitlab";
+export type Provider = "github" | "gitlab" | "bitbucket" | "gitea";
 export type MediaKind = "image" | "video" | "unsupported";
 
 export interface MediaEntry {
