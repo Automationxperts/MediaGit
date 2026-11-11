@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Mediagit: Repository Media Gallery",
-  "version": "1.0.0",
+  "version": "26.11.11",
   "description": "Browse media files visible in the current GitHub, GitLab, Bitbucket, or Gitea repository folder.",
   "icons": {
     "16": "icons/icon16.png",

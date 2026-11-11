@@ -4,3 +4,4 @@ dist-chrome/
 dist-firefox/
 chrome-extension/
 firefox-extension/
+release/

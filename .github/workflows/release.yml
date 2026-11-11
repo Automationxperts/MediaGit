@@ -1,0 +1,147 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Override the release version (YY.M.D, e.g. 26.11.11)"
+        required: false
+        type: string
+      dry_run:
+        description: "Build and verify without publishing a release"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Resolve release version
+        id: version
+        shell: bash
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          requested="${REQUESTED_VERSION:-}"
+          if [ -n "$requested" ]; then
+            version="$requested"
+            echo "Using manually requested version $version."
+          elif [ -z "$(git tag --list 'v*')" ]; then
+            version="$(node -p "require('./package.json').version")"
+            echo "No releases found; seeding the first release from package.json ($version)."
+          else
+            version="$(TZ=Asia/Kolkata date +%y.%-m.%-d)"
+            echo "Derived version $version from the push date."
+          fi
+
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){1,3}$ ]]; then
+            echo "::error::'$version' must be 2-4 dot-separated integers without leading zeros."
+            exit 1
+          fi
+          IFS='.' read -r -a parts <<< "$version"
+          for part in "${parts[@]}"; do
+            if (( part > 65535 )); then
+              echo "::error::'$version' has a component above 65535, which Chrome and Firefox reject."
+              exit 1
+            fi
+          done
+
+          base="$version"
+          if git rev-parse -q --verify "refs/tags/v$base" >/dev/null; then
+            suffix=2
+            while git rev-parse -q --verify "refs/tags/v$base.$suffix" >/dev/null; do
+              suffix=$((suffix + 1))
+            done
+            version="$base.$suffix"
+            echo "v$base already released; using $version for this same-day release."
+          fi
+
+          latest="$(git tag --list 'v*' | sed 's/^v//' | sort -V | tail -n 1 || true)"
+          if [ -n "$latest" ]; then
+            newest="$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -n 1)"
+            if [ "$newest" != "$version" ]; then
+              echo "::error::Computed version '$version' is not newer than the latest release '$latest'."
+              exit 1
+            fi
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Resolved release version $version (previous release: ${latest:-none})"
+
+      - name: Stamp extension versions
+        run: node scripts/stamp-version.mjs "${{ steps.version.outputs.version }}"
+
+      - name: Verify stamped versions
+        run: node scripts/stamp-version.mjs --check "${{ steps.version.outputs.version }}"
+
+      - name: Build and package extensions
+        run: npm run package
+
+      - name: Verify archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${{ steps.version.outputs.version }}"
+          for archive in release/*.zip; do
+            if ! unzip -Z1 "$archive" | grep -qx "manifest.json"; then
+              echo "::error::$archive does not contain manifest.json at its root."
+              exit 1
+            fi
+            archived="$(unzip -p "$archive" manifest.json | node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
+            if [ "$archived" != "$version" ]; then
+              echo "::error::$archive reports version $archived, expected $version."
+              exit 1
+            fi
+          done
+          sha256sum release/*.zip > release/SHA256SUMS.txt
+          cat release/SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mediagit-v${{ steps.version.outputs.version }}
+          path: release/
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: ${{ github.event_name == 'push' || inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" release/*.zip release/SHA256SUMS.txt \
+            --title "Mediagit v${{ steps.version.outputs.version }}" \
+            --target "$GITHUB_SHA" \
+            --generate-notes

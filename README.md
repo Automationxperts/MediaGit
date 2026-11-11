@@ -30,6 +30,31 @@ Build outputs are `chrome-extension/` and `firefox-extension/`.
 
 Open a supported repository page and folder, then use the extension toolbar icon and choose **Open gallery**. The gallery reads links in the DOM as rendered at the time of the scan. Use the settings link in the toolbar popup or gallery to customize appearance.
 
+### Packaged builds and GitHub releases
+
+To build distributable archives locally:
+
+```sh
+npm run package
+```
+
+This rebuilds both extensions and writes `release/mediagit-chrome-v<version>.zip` and `release/mediagit-firefox-v<version>.zip`, with `manifest.json` at each archive's root (no wrapping folder). The same archives can be unzipped and loaded unpacked, or uploaded directly to the Chrome Web Store.
+
+Releases are automated by [`.github/workflows/release.yml`](.github/workflows/release.yml). Every push to `main` runs the tests and type check, stamps a release version into `package.json` and both manifests, builds both extensions, verifies the archives, and publishes a GitHub Release containing the two zips and `SHA256SUMS.txt`.
+
+Versioning:
+
+- Format is `YY.M.D` in Asia/Kolkata, for example `26.11.28` for a push on 28 November 2026.
+- The first release is seeded from the `package.json` version, so the series starts at `v26.11.11`.
+- A second release on the same day becomes `26.11.28.2`, then `.3`, and so on. Chrome and Firefox accept up to four numeric components, so this stays valid.
+- The workflow refuses to publish when the computed version is not newer than the latest `v*` tag.
+
+To force a version or test without publishing, run **Actions → Release → Run workflow**: set `version` to an explicit value such as `26.11.11`, or enable `dry_run` to build and upload workflow artifacts only.
+
+The `release/`, `chrome-extension/`, and `firefox-extension/` folders are ignored by Git. Committing built archives would bloat the repository and duplicate generated files; release assets keep downloads versioned without adding them to history.
+
+Firefox note: a zip alone is not installable permanently in release Firefox. Submit the Firefox build to [addons.mozilla.org](https://addons.mozilla.org/developers/) for signing, then distribute the signed `.xpi`. The zip is still useful for temporary loading through `about:debugging`.
+
 ## Project website (GitHub Pages)
 
 The static project site is in `docs/`. It uses local assets and CSS, needs no site generator or remote scripts, defaults to the system color theme, and supports a saved Light/Dark/System choice. It is designed to work from a GitHub Pages project subpath.
@@ -85,6 +110,7 @@ Run on each listed browser family after installing the corresponding build:
 - [ ] More than 30 files: page-size choices, previous/next, final partial page, All, and search/filter reset to page one; confirm the warning before rendering more than 1,000 files.
 - [ ] GitHub private repository in a signed-in session: scan and follow media links; record whether inline media loads in the target browser. Do not treat an untested result as support.
 - [ ] GitLab private project in a signed-in session: scan and follow media links; record whether inline media loads in the target browser. Do not treat an untested result as support.
+- [ ] Bitbucket and Gitea private repositories in a signed-in session: scan and follow media links; record whether raw media loads in the target browser. Do not treat an untested result as support.
 - [ ] Theme selection and return-to-gallery behavior, including the remember-off session setting.
 - [ ] Slideshow play/pause, 3/5/8/10-second interval, loop/non-loop end behavior, previous/next, Space, and fullscreen/exit; arrow keys navigate images but seek when video controls are focused.
 - [ ] GIF/video inclusion toggles, keyboard focus, Escape/arrow lightbox controls, and narrow window layout.
@@ -94,4 +120,6 @@ Run on each listed browser family after installing the corresponding build:
 - Provider-specific extraction lives in `src/providers/github.ts`, `src/providers/gitlab.ts`, `src/providers/bitbucket.ts`, and `src/providers/gitea.ts`.
 - URL/extension validation, settings normalization, and shared types live under `src/shared/`.
 - The one-time injected scanner is bundled to `scan.js`; the popup invokes it with `activeTab` and `scripting` rather than installing a continuously running content script.
+- `scripts/package.mjs` zips the built extension folders into versioned archives under `release/` for GitHub release assets.
+- `scripts/stamp-version.mjs` writes and verifies the release version across `package.json` and both manifests; the release workflow uses it before building.
 - Automated tests cover provider detection and DOM extraction, URL and media validation, settings persistence/normalization, and gallery keyboard/large-grid interactions. These tests do not replace manual browser testing in the checklist above.
