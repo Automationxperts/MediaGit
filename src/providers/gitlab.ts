@@ -107,6 +107,7 @@ export function parseGitLabPage(document: Document, pageUrl: string): Repository
     folder,
     sourceUrl: url.href,
     entries: [...entries.values()],
+    scanScope: "folder",
     scannedAt: Date.now()
   };
 }

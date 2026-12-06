@@ -144,6 +144,7 @@ export function parseBitbucketPage(document: Document, pageUrl: string): Reposit
     folder,
     sourceUrl: url.href,
     entries: [...entries.values()],
+    scanScope: "folder",
     scannedAt: Date.now()
   };
 }

@@ -17,6 +17,8 @@ export interface RepositorySnapshot {
   folder: string;
   sourceUrl: string;
   entries: MediaEntry[];
+  scanScope?: "folder" | "repository" | "partial-repository";
+  scanNotice?: string;
   scannedAt: number;
 }
 

@@ -116,6 +116,7 @@ export function parseGiteaPage(document: Document, pageUrl: string): RepositoryS
     folder,
     sourceUrl: url.href,
     entries: [...entries.values()],
+    scanScope: "folder",
     scannedAt: Date.now()
   };
 }
