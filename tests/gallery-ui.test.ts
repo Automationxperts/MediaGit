@@ -38,6 +38,8 @@ const snapshot: RepositorySnapshot = {
   folder: "",
   sourceUrl: "https://github.com/acme/photos/tree/main",
   entries,
+  scanScope: "repository",
+  scanNotice: "Fixture notice",
   scannedAt: Date.now()
 };
 
@@ -89,6 +91,8 @@ describe("gallery UI interactions", () => {
     const pageSize = document.querySelector<HTMLSelectElement>("#page-size")!;
 
     await vi.waitFor(() => expect(grid.querySelectorAll(".media-card").length).toBe(30));
+    expect(document.querySelector("#scope-label")?.textContent).toBe("All media in this repository");
+    expect(document.querySelector("#scan-notice")?.textContent).toBe("Fixture notice");
 
     grid.querySelector<HTMLButtonElement>(".media-preview")!.click();
     dialog.dispatchEvent(new KeyboardEvent("keydown", {
@@ -97,16 +101,26 @@ describe("gallery UI interactions", () => {
       cancelable: true
     }));
     expect(title.textContent).toBe("clip.mp4");
-
     const video = document.querySelector<HTMLVideoElement>("#lightbox-content video")!;
-    video.tabIndex = 0;
-    video.focus();
+    const videoLink = document.querySelector<HTMLAnchorElement>("#lightbox-content a")!;
+    expect(videoLink.textContent).toBe("Open or download video");
+    expect(videoLink.href).toBe("https://github.com/acme/photos/blob/main/clip.mp4");
+    video.dispatchEvent(new Event("error"));
+    expect(document.querySelector("#lightbox-content .preview-placeholder")?.textContent)
+      .toContain("open or download");
+    expect(document.querySelector<HTMLAnchorElement>("#lightbox-content a")?.textContent)
+      .toBe("Open or download video");
+
+    grid.querySelector<HTMLButtonElement>('[aria-label="Preview clip.mp4"]')!.click();
+    const playableVideo = document.querySelector<HTMLVideoElement>("#lightbox-content video")!;
+    playableVideo.tabIndex = 0;
+    playableVideo.focus();
     const videoArrow = new KeyboardEvent("keydown", {
       key: "ArrowRight",
       bubbles: true,
       cancelable: true
     });
-    video.dispatchEvent(videoArrow);
+    playableVideo.dispatchEvent(videoArrow);
     expect(videoArrow.defaultPrevented).toBe(false);
     expect(title.textContent).toBe("clip.mp4");
 

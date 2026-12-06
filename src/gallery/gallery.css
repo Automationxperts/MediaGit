@@ -93,6 +93,15 @@ main {
   font-size: 12px;
 }
 
+.scan-notice {
+  margin: -14px 0 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .scope-dot {
   width: 8px;
   height: 8px;

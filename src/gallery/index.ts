@@ -26,6 +26,8 @@ const settingsStorage = chrome.storage.local;
 const repoTitle = document.querySelector<HTMLHeadingElement>("#repo-title")!;
 const repoProvider = document.querySelector<HTMLParagraphElement>("#repo-provider")!;
 const repoLocation = document.querySelector<HTMLParagraphElement>("#repo-location")!;
+const scopeLabel = document.querySelector<HTMLElement>("#scope-label")!;
+const scanNotice = document.querySelector<HTMLElement>("#scan-notice")!;
 const returnLink = document.querySelector<HTMLAnchorElement>("#return-link")!;
 const state = document.querySelector<HTMLElement>("#gallery-state")!;
 const grid = document.querySelector<HTMLElement>("#media-grid")!;
@@ -194,11 +196,23 @@ function render(): void {
   } else {
     grid.replaceChildren();
     const hasEntries = snapshot.entries.length > 0;
+    const repositoryScope = snapshot.scanScope === "repository";
+    const partialRepositoryScope = snapshot.scanScope === "partial-repository";
     setState(
-      hasEntries ? "No files match these filters" : "No media files in this folder",
+      hasEntries
+        ? "No files match these filters"
+        : repositoryScope
+          ? "No media files in this repository"
+          : partialRepositoryScope
+            ? "No media files in the available repository results"
+            : "No media files in this folder",
       hasEntries
         ? "Try another filename or media type, or include GIFs and video in settings."
-        : "This gallery reads links rendered in the current repository folder. Open a folder containing media files and scan again.",
+        : repositoryScope
+          ? "No supported image or video files were found in the repository."
+          : partialRepositoryScope
+            ? "No supported media files were found in the available results. The scan notice explains why the listing may be incomplete."
+          : "This gallery reads links rendered in the current repository folder. Open a folder containing media files and scan again.",
       snapshot.sourceUrl
     );
   }
@@ -315,13 +329,14 @@ function openPreview(index: number): void {
     video.preload = "none";
     video.src = safeUrl;
     video.setAttribute("aria-label", entry.name);
+    const sourceLink = makeLink(entry.href, "Open or download video");
+    lightboxContent.append(video, sourceLink);
     video.addEventListener("error", () => {
       lightboxContent.replaceChildren(
-        placeholder("This video could not be played here. Open the repository file instead."),
-        makeLink(entry.href, "Open file on repository")
+        placeholder("This video could not be played here. Use the repository link to open or download it."),
+        makeLink(entry.href, "Open or download video")
       );
     }, { once: true });
-    lightboxContent.append(video);
   }
   if (!dialog.open) {
     dialog.showModal();
@@ -342,7 +357,18 @@ function initializeSnapshot(value: RepositorySnapshot): boolean {
   snapshot = { ...value, sourceUrl };
   repoTitle.textContent = snapshot.repository;
   repoProvider.textContent = PROVIDER_LABELS[snapshot.provider];
-  repoLocation.textContent = [snapshot.branch, snapshot.folder].filter(Boolean).join(" / ");
+  const scanScope = snapshot.scanScope ?? "folder";
+  repoLocation.textContent = [
+    snapshot.branch,
+    scanScope === "repository" ? "All folders" : scanScope === "partial-repository" ? "Repository (partial)" : snapshot.folder
+  ].filter(Boolean).join(" / ");
+  scopeLabel.textContent = scanScope === "repository"
+    ? "All media in this repository"
+    : scanScope === "partial-repository"
+      ? "Partial repository results"
+      : "Files visible in this folder only";
+  scanNotice.textContent = snapshot.scanNotice ?? "";
+  scanNotice.hidden = !snapshot.scanNotice;
   returnLink.href = sourceUrl;
   returnLink.target = "_blank";
   returnLink.rel = "noopener noreferrer";
