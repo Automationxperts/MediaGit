@@ -1,6 +1,7 @@
 import "../styles/base.css";
 import "./popup.css";
 import { renderProjectBranding } from "../shared/branding";
+import { discoverPublicRepositoryMedia } from "../providers/repository-api";
 import type { RepositorySnapshot, ScanResult } from "../shared/types";
 
 const openButton = document.querySelector<HTMLButtonElement>("#open-gallery")!;
@@ -8,9 +9,28 @@ const status = document.querySelector<HTMLParagraphElement>("#status")!;
 const returnButton = document.querySelector<HTMLButtonElement>("#return-to-page")!;
 const settingsButton = document.querySelector<HTMLButtonElement>("#settings-link")!;
 
+function mergeEntries(
+  primary: RepositorySnapshot["entries"],
+  fallback: RepositorySnapshot["entries"]
+): RepositorySnapshot["entries"] {
+  const entries = new Map(primary.map((entry) => [`${entry.path}/${entry.name}`, entry]));
+  for (const entry of fallback) {
+    const key = `${entry.path}/${entry.name}`;
+    if (!entries.has(key)) entries.set(key, entry);
+  }
+  return [...entries.values()];
+}
+
+function apiFallbackNotice(error: unknown): string {
+  const status = error instanceof Error
+    ? error.message.match(/^The public repository API returned HTTP (\d+)\.$/)?.[1]
+    : undefined;
+  return `The public repository listing was unavailable${status ? ` (HTTP ${status})` : ""}. Showing media visible in the current folder only.`;
+}
+
 openButton.addEventListener("click", async () => {
   openButton.disabled = true;
-  status.textContent = "Reading visible repository file links…";
+  status.textContent = "Reading repository media…";
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id || !tab.url || !/^https:\/\/(github\.com|gitlab\.com|bitbucket\.org|gitea\.com)\//.test(tab.url)) {
@@ -35,9 +55,31 @@ openButton.addEventListener("click", async () => {
       return;
     }
 
+    let snapshot = result.snapshot;
+    if (snapshot.provider === "github" || snapshot.provider === "gitlab") {
+      status.textContent = "Reading the public repository media index…";
+      try {
+        const discovery = await discoverPublicRepositoryMedia(snapshot);
+        snapshot = {
+          ...snapshot,
+          entries: discovery.complete
+            ? discovery.entries
+            : mergeEntries(discovery.entries, snapshot.entries),
+          scanScope: discovery.complete ? "repository" : "partial-repository",
+          scanNotice: discovery.notice
+        };
+      } catch (error) {
+        snapshot = {
+          ...snapshot,
+          scanScope: "folder",
+          scanNotice: apiFallbackNotice(error)
+        };
+      }
+    }
+
     const id = crypto.randomUUID();
     const key = `snapshot:${id}`;
-    await chrome.storage.session.set({ [key]: result.snapshot as RepositorySnapshot });
+    await chrome.storage.session.set({ [key]: snapshot as RepositorySnapshot });
     await chrome.tabs.create({ url: chrome.runtime.getURL(`gallery.html?id=${encodeURIComponent(id)}`) });
     window.close();
   } catch {
